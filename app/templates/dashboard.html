@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+{% block extra_style %}
+
+/* ── Hero header ── */
+.dash-hero {
+  margin-bottom: 4rem;
+}
+.dash-greeting {
+  font-size: 0.7rem;
+  font-weight: 300;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.28);
+  margin-bottom: 0.75rem;
+}
+.dash-title {
+  font-size: 2.5rem;
+  font-weight: 200;
+  letter-spacing: -0.03em;
+  color: rgba(255,255,255,0.95);
+  line-height: 1.1;
+  margin-bottom: 2rem;
+}
+
+/* ── Overall progress bar ── */
+.overall-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.overall-bar-track {
+  flex: 1;
+  height: 1px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 1px;
+  overflow: visible;
+  position: relative;
+}
+.overall-bar-fill {
+  height: 1px;
+  background: rgba(255,255,255,0.6);
+  border-radius: 1px;
+  transition: width 1s cubic-bezier(0.25,0.46,0.45,0.94);
+}
+.overall-pct {
+  font-size: 0.72rem;
+  font-weight: 300;
+  color: rgba(255,255,255,0.3);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  min-width: 2.5rem;
+  text-align: right;
+}
+
+/* ── Phase cards ── */
+.phases-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.phase-card {
+  border-top: 1px solid rgba(255,255,255,0.06);
+  padding: 2rem 0;
+  transition: background 0.2s ease;
+}
+.phase-card:last-child {
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.phase-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.phase-badge {
+  display: inline-block;
+  font-size: 0.62rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 0.65rem;
+}
+
+.phase-title {
+  font-size: 1rem;
+  font-weight: 300;
+  color: rgba(255,255,255,0.88);
+  letter-spacing: -0.01em;
+  margin-bottom: 0.3rem;
+  line-height: 1.4;
+}
+
+.phase-subtitle {
+  font-size: 0.78rem;
+  font-weight: 300;
+  color: rgba(255,255,255,0.35);
+  letter-spacing: 0.01em;
+}
+
+.phase-complete-mark {
+  font-size: 0.62rem;
+  font-weight: 300;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(163,230,53,0.65);
+  white-space: nowrap;
+  margin-top: 0.1rem;
+  flex-shrink: 0;
+}
+
+/* ── Phase mini progress ── */
+.phase-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+}
+.phase-bar-track {
+  flex: 1;
+  height: 1px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 1px;
+}
+.phase-bar-fill {
+  height: 1px;
+  border-radius: 1px;
+  transition: width 0.8s cubic-bezier(0.25,0.46,0.45,0.94);
+}
+.phase-count {
+  font-size: 0.68rem;
+  font-weight: 300;
+  color: rgba(255,255,255,0.22);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+/* ── Tip ── */
+.phase-tip {
+  font-size: 0.75rem;
+  font-weight: 300;
+  color: rgba(255,255,255,0.28);
+  line-height: 1.65;
+  margin-bottom: 1.25rem;
+  letter-spacing: 0.01em;
+}
+
+/* ── Continue link ── */
+.phase-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 300;
+  color: rgba(255,255,255,0.55);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.phase-cta:hover { color: rgba(255,255,255,0.95); }
+.phase-cta-arrow {
+  font-size: 0.85rem;
+  transition: transform 0.2s ease;
+}
+.phase-cta:hover .phase-cta-arrow { transform: translateX(3px); }
+
+{% endblock %}
+
+{% block content %}
+
+<div class="dash-hero">
+  <p class="dash-greeting">Your progress</p>
+  <h1 class="dash-title">Deep Learning<br>Path</h1>
+
+  <div class="overall-row">
+    <div class="overall-bar-track">
+      <div class="overall-bar-fill" style="width: {{ overall }}%"></div>
+    </div>
+    <span class="overall-pct">{{ overall }}%</span>
+  </div>
+</div>
+
+<div class="phases-list">
+  {% for pd in phase_data %}
+  <div class="phase-card">
+
+    <div class="phase-header">
+      <div>
+        <span class="phase-badge" style="color: {{ pd.phase.badge_text_color }}">
+          {{ pd.phase.badge_label }}
+        </span>
+        <h2 class="phase-title">{{ pd.phase.title }}</h2>
+        <p class="phase-subtitle">{{ pd.phase.subtitle }}</p>
+      </div>
+      {% if pd.complete %}
+        <span class="phase-complete-mark">✓ Complete</span>
+      {% endif %}
+    </div>
+
+    <div class="phase-progress">
+      <div class="phase-bar-track">
+        <div class="phase-bar-fill"
+             style="width: {{ pd.percent }}%; background: {{ pd.phase.badge_text_color }}; opacity: 0.6;"></div>
+      </div>
+      <span class="phase-count">{{ pd.done }}/{{ pd.total }}</span>
+    </div>
+
+    <p class="phase-tip">{{ pd.phase.tip }}</p>
+
+    {% if not pd.complete and pd.next_topic %}
+      <a href="/topic/{{ pd.next_topic._id }}" class="phase-cta">
+        Continue <span class="phase-cta-arrow">→</span>
+      </a>
+    {% endif %}
+
+  </div>
+  {% endfor %}
+</div>
+
+{% endblock %}

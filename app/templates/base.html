@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DL Learning Path</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black:   #000000;
+      --surface: #0a0a0a;
+      --border:  rgba(255,255,255,0.07);
+      --muted:   rgba(255,255,255,0.28);
+      --sub:     rgba(255,255,255,0.50);
+      --body:    rgba(255,255,255,0.75);
+      --white:   rgba(255,255,255,0.95);
+      --accent:  rgba(255,255,255,1);
+    }
+
+    html { font-size: 16px; }
+
+    body {
+      background: var(--black);
+      color: var(--body);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* ── Nav ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2.5rem;
+      height: 52px;
+      background: rgba(0,0,0,0.72);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-brand {
+      font-size: 0.8rem;
+      font-weight: 300;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--white);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .nav-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
+      opacity: 0.85;
+    }
+
+    .nav-name {
+      font-size: 0.75rem;
+      font-weight: 300;
+      color: var(--sub);
+      letter-spacing: 0.02em;
+    }
+
+    .nav-logout {
+      font-size: 0.72rem;
+      font-weight: 300;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      transition: color 0.2s ease;
+    }
+    .nav-logout:hover { color: var(--white); }
+
+    /* ── Main content wrapper ── */
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 104px 2rem 6rem;
+    }
+
+    /* ── Flash messages ── */
+    .flash {
+      padding: 0.6rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 300;
+      text-align: center;
+      letter-spacing: 0.03em;
+    }
+    .flash-error   { background: rgba(239,68,68,0.08); color: rgba(252,165,165,0.8); }
+    .flash-success { background: rgba(74,222,128,0.06); color: rgba(134,239,172,0.8); }
+
+    {% block extra_style %}{% endblock %}
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="/" class="nav-brand">Deep Learning Path</a>
+    {% if current_user.is_authenticated %}
+    <div class="nav-right">
+      {% if current_user.avatar %}
+        <img src="{{ current_user.avatar }}" class="nav-avatar" alt="">
+      {% endif %}
+      <span class="nav-name">{{ current_user.name }}</span>
+      <a href="/logout" class="nav-logout">Sign out</a>
+    </div>
+    {% endif %}
+  </nav>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="flash flash-{{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

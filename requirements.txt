@@ -1,0 +1,7 @@
+flask
+pymongo
+flask-login
+authlib
+requests
+python-dotenv
+gunicorn

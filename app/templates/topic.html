@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+{% block extra_style %}
+
+/* ── Breadcrumb ── */
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.68rem;
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  color: rgba(255,255,255,0.25);
+  text-transform: uppercase;
+  margin-bottom: 3.5rem;
+}
+.breadcrumb a { transition: color 0.2s ease; }
+.breadcrumb a:hover { color: rgba(255,255,255,0.6); }
+.breadcrumb-sep { opacity: 0.3; }
+.breadcrumb-phase { color: rgba(255,255,255,0.35); }
+
+/* ── Topic content ── */
+.topic-phase-label {
+  font-size: 0.65rem;
+  font-weight: 300;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+
+.topic-title {
+  font-size: 2rem;
+  font-weight: 200;
+  letter-spacing: -0.025em;
+  color: rgba(255,255,255,0.95);
+  line-height: 1.2;
+  margin-bottom: 1.25rem;
+}
+
+.topic-description {
+  font-size: 0.88rem;
+  font-weight: 300;
+  color: rgba(255,255,255,0.45);
+  line-height: 1.75;
+  letter-spacing: 0.01em;
+  margin-bottom: 2.5rem;
+  max-width: 520px;
+}
+
+/* ── Watch link ── */
+.topic-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.45);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+  padding-bottom: 0.2rem;
+  transition: color 0.2s ease, border-color 0.2s ease;
+  margin-bottom: 4rem;
+}
+.topic-link:hover {
+  color: rgba(255,255,255,0.9);
+  border-color: rgba(255,255,255,0.4);
+}
+
+/* ── Complete / undo controls ── */
+.topic-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-bottom: 5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+
+#status-badge {
+  font-size: 0.72rem;
+  font-weight: 300;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(163,230,53,0.7);
+}
+
+#complete-btn {
+  font-size: 0.72rem;
+  font-weight: 300;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.55);
+  background: none;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 6px;
+  padding: 0.45rem 1rem;
+  cursor: pointer;
+  font-family: inherit;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+#complete-btn:hover {
+  color: rgba(255,255,255,0.9);
+  border-color: rgba(255,255,255,0.3);
+}
+
+#undo-btn {
+  font-size: 0.68rem;
+  font-weight: 300;
+  letter-spacing: 0.06em;
+  color: rgba(255,255,255,0.2);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  transition: color 0.2s ease;
+  text-decoration: none;
+}
+#undo-btn:hover { color: rgba(255,255,255,0.5); }
+
+.hidden { display: none !important; }
+
+/* ── Prev / next nav ── */
+.topic-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(255,255,255,0.05);
+}
+
+.topic-nav-prev,
+.topic-nav-next {
+  font-size: 0.72rem;
+  font-weight: 300;
+  letter-spacing: 0.04em;
+  color: rgba(255,255,255,0.28);
+  text-decoration: none;
+  max-width: 45%;
+  transition: color 0.2s ease;
+  line-height: 1.4;
+}
+.topic-nav-prev:hover,
+.topic-nav-next:hover { color: rgba(255,255,255,0.7); }
+.topic-nav-next { text-align: right; }
+
+{% endblock %}
+
+{% block content %}
+
+<div class="breadcrumb">
+  <a href="/">Path</a>
+  <span class="breadcrumb-sep">/</span>
+  <span class="breadcrumb-phase" style="color: {{ phase.badge_text_color }}; opacity: 0.7">
+    {{ phase.badge_label }}
+  </span>
+</div>
+
+<span class="topic-phase-label" style="color: {{ phase.badge_text_color }}; opacity: 0.6">
+  {{ phase.badge_label }}
+</span>
+
+<h1 class="topic-title">{{ topic.title }}</h1>
+<p class="topic-description">{{ topic.description }}</p>
+
+{% if topic.url %}
+  <a href="{{ topic.url }}" target="_blank" rel="noopener" class="topic-link" id="topic-external-link">
+    {{ topic.url_label }} ↗
+  </a>
+{% endif %}
+
+<div class="topic-actions">
+  {% if is_done %}
+    <span id="status-badge">✓ Completed</span>
+    <button id="undo-btn" data-topic-id="{{ topic._id }}">Undo</button>
+    <button id="complete-btn" data-topic-id="{{ topic._id }}" class="hidden">Mark complete</button>
+  {% else %}
+    <span id="status-badge" class="hidden">✓ Completed</span>
+    <button id="complete-btn" data-topic-id="{{ topic._id }}">Mark complete</button>
+    <button id="undo-btn" data-topic-id="{{ topic._id }}" class="hidden">Undo</button>
+  {% endif %}
+</div>
+
+<div class="topic-nav">
+  {% if prev_topic %}
+    <a href="/topic/{{ prev_topic._id }}" class="topic-nav-prev" id="prev-topic-link">← {{ prev_topic.title }}</a>
+  {% else %}
+    <span></span>
+  {% endif %}
+  {% if next_topic %}
+    <a href="/topic/{{ next_topic._id }}" class="topic-nav-next" id="next-topic-link">{{ next_topic.title }} →</a>
+  {% endif %}
+</div>
+
+{% endblock %}
